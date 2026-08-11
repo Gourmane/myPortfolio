@@ -23,11 +23,32 @@ function Arrow({ className = "" }: { className?: string }) {
 
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("home");
 
   useEffect(() => {
     const close = () => setOpen(false);
     window.addEventListener("resize", close);
     return () => window.removeEventListener("resize", close);
+  }, []);
+
+  useEffect(() => {
+    const sections = navItems
+      .map((item) => document.getElementById(item.toLowerCase()))
+      .filter((section): section is HTMLElement => Boolean(section));
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+        if (visible?.target.id) setActiveSection(visible.target.id);
+      },
+      { rootMargin: "-28% 0px -55%", threshold: [0, 0.1, 0.25] },
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
   }, []);
 
   return (
@@ -50,17 +71,22 @@ export default function Header() {
       </button>
 
       <nav id="primary-navigation" className={open ? "nav-links is-open" : "nav-links"} aria-label="Primary navigation">
-        {navItems.map((item, index) => (
+        {navItems.map((item) => {
+          const sectionId = item.toLowerCase();
+          const isActive = activeSection === sectionId;
+
+          return (
           <a
             key={item}
-            href={`#${item.toLowerCase()}`}
-            className={index === 0 ? "active" : ""}
-            aria-current={index === 0 ? "page" : undefined}
+            href={`#${sectionId}`}
+            className={isActive ? "active" : ""}
+            aria-current={isActive ? "location" : undefined}
             onClick={() => setOpen(false)}
           >
             {item}
           </a>
-        ))}
+          );
+        })}
       </nav>
 
       <a className="hire-link" href="#contact">

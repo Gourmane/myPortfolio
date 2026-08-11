@@ -200,6 +200,17 @@ export default function SkillsSection() {
             <li>AI Automation</li>
           </ul>
         </aside>
+
+        <a className="skills-project-handoff skills-reveal skills-reveal-4" href="#projects">
+          <span className="handoff-label">From toolkit to shipped work</span>
+          <span className="handoff-line" aria-hidden="true"><i /></span>
+          <span className="handoff-action">
+            See selected projects
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 4v15m0 0 5-5m-5 5-5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+        </a>
       </div>
     </section>
   );
