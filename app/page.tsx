@@ -1,6 +1,7 @@
 import Image from "next/image";
 import AboutSection from "@/components/AboutSection";
 import Header from "@/components/Header";
+import SkillsSection from "@/components/SkillsSection";
 import portrait from "../pic1.png";
 
 function CodeIcon() {
@@ -112,6 +113,7 @@ export default function Home() {
       </div>
 
       <AboutSection />
+      <SkillsSection />
     </main>
   );
 }
