@@ -35,24 +35,27 @@ const skills: Skill[] = [
     ),
   },
   {
-    name: "TypeScript",
-    group: "Language",
-    className: "skill-typescript",
+    name: "Git",
+    group: "Tooling",
+    className: "skill-git",
     icon: (
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-        <rect x="7" y="7" width="50" height="50" rx="7" fill="currentColor" />
-        <text x="32" y="47" textAnchor="middle">TS</text>
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect x="12" y="12" width="40" height="40" rx="5" transform="rotate(45 32 32)" fill="currentColor" />
+        <path d="m23 21 18 18M32 30v12" stroke="white" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="23" cy="21" r="3.7" fill="white" />
+        <circle cx="32" cy="30" r="3.7" fill="white" />
+        <circle cx="32" cy="43" r="3.7" fill="white" />
       </svg>
     ),
   },
   {
-    name: "Tailwind CSS",
+    name: "CSS",
     group: "Styling",
-    className: "skill-tailwind",
+    className: "skill-css",
     icon: (
       <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <path d="M8 25c6-10 14-13 24-9 6 2 8 8 14 9 4 1 8-1 11-5-5 12-14 16-25 11-6-2-8-8-14-9-4-1-7 0-10 3Z" fill="currentColor" />
-        <path d="M8 42c6-10 14-13 24-9 6 2 8 8 14 9 4 1 8-1 11-5-5 12-14 16-25 11-6-2-8-8-14-9-4-1-7 0-10 3Z" fill="currentColor" opacity=".72" />
+        <path d="M10 6h44l-4 46-18 6-18-6-4-46Z" fill="currentColor" />
+        <path d="M18 17h29l-.8 8H27.1l.6 7.2h17.9l-1.5 14.2L32 50l-12.1-3.6-.8-9.3h8.1l.4 3.3 4.4 1.3 4.5-1.3.5-5H18.8L18 17Z" fill="white" />
       </svg>
     ),
   },

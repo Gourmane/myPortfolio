@@ -1,8 +1,18 @@
 "use client";
 
+import { useForm } from "@formspree/react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
-const emailAddress = "mostafa.gourmane.dev@gmail.com";
+const emailAddress = "mh.gourmane@gmail.com";
+const linkedinUrl = "https://www.linkedin.com/in/mostafa-gourmane-a8a701395/";
+const formspreeFormId = process.env.NEXT_PUBLIC_FORMSPREE_FORM_ID;
+
+type ContactFormFields = {
+  _gotcha: string;
+  email: string;
+  message: string;
+  name: string;
+};
 
 function ArrowRight() {
   return (
@@ -64,6 +74,14 @@ function GithubIcon() {
   );
 }
 
+function LinkedinIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M6.94 8.5H3.56V19h3.38V8.5ZM5.25 3A1.96 1.96 0 1 0 5.25 6.92 1.96 1.96 0 0 0 5.25 3ZM20.44 12.98c0-3.16-1.69-4.63-3.94-4.63-1.82 0-2.63 1-3.08 1.7V8.5h-3.38V19h3.38v-5.2c0-1.37.26-2.7 1.96-2.7 1.68 0 1.7 1.57 1.7 2.79V19h3.37l-.01-6.02Z" />
+    </svg>
+  );
+}
+
 function Mark() {
   return (
     <svg aria-hidden="true" viewBox="0 0 46 38" className="contact-brand-mark">
@@ -75,8 +93,13 @@ function Mark() {
 
 export default function ContactSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const submissionLockRef = useRef(false);
   const [isVisible, setIsVisible] = useState(false);
-  const [isOpening, setIsOpening] = useState(false);
+  const [clientError, setClientError] = useState<string | null>(null);
+  const [formState, submitToFormspree, resetFormState] = useForm<ContactFormFields>(
+    formspreeFormId ?? "not-configured",
+  );
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -101,20 +124,85 @@ export default function ContactSection() {
     return () => observer.disconnect();
   }, []);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-    const name = String(formData.get("name") ?? "").trim();
-    const email = String(formData.get("email") ?? "").trim();
-    const message = String(formData.get("message") ?? "").trim();
-    const subject = encodeURIComponent(`Portfolio enquiry from ${name}`);
-    const body = encodeURIComponent(`Hi Mostafa,\n\n${message}\n\nFrom: ${name}\nReply to: ${email}`);
+  useEffect(() => {
+    if (formState.succeeded) {
+      formRef.current?.reset();
+    }
+  }, [formState.succeeded]);
 
-    setIsOpening(true);
-    window.location.href = `mailto:${emailAddress}?subject=${subject}&body=${body}`;
-    window.setTimeout(() => setIsOpening(false), 1400);
+  function handleFormInput(event: FormEvent<HTMLFormElement>) {
+    const field = event.target;
+
+    if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+      field.setCustomValidity("");
+    }
+
+    setClientError(null);
+
+    if (formState.succeeded || formState.errors) {
+      resetFormState();
+    }
   }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (submissionLockRef.current || formState.submitting) return;
+
+    const form = event.currentTarget;
+    const nameField = form.elements.namedItem("name");
+    const emailField = form.elements.namedItem("email");
+    const messageField = form.elements.namedItem("message");
+
+    if (
+      !(nameField instanceof HTMLInputElement) ||
+      !(emailField instanceof HTMLInputElement) ||
+      !(messageField instanceof HTMLTextAreaElement)
+    ) {
+      setClientError("Something went wrong. Please refresh the page and try again.");
+      return;
+    }
+
+    nameField.value = nameField.value.trim();
+    emailField.value = emailField.value.trim();
+    messageField.value = messageField.value.trim();
+    nameField.setCustomValidity(nameField.value.length < 2 ? "Please enter your name." : "");
+    messageField.setCustomValidity(
+      messageField.value.length < 10 ? "Please enter a message with at least 10 characters." : "",
+    );
+
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+
+    if (!formspreeFormId) {
+      setClientError("The contact form is not configured yet. Please try again later.");
+      return;
+    }
+
+    submissionLockRef.current = true;
+    setClientError(null);
+
+    try {
+      await submitToFormspree(new FormData(form));
+    } catch {
+      resetFormState();
+      setClientError("I couldn’t send your message right now. Please try again in a moment.");
+    } finally {
+      submissionLockRef.current = false;
+    }
+  }
+
+  const formStatus = formState.succeeded
+    ? "Thanks! Your message was sent successfully."
+    : formState.submitting
+      ? "Sending your message…"
+      : clientError || formState.errors
+        ? clientError ?? "I couldn’t send your message. Please check the fields and try again."
+        : "I’ll reply to the email address you provide.";
+
+  const formStatusType = clientError || formState.errors ? "error" : formState.succeeded ? "success" : "idle";
 
   return (
     <section
@@ -173,13 +261,33 @@ export default function ContactSection() {
             <span className="contact-availability"><i />Available</span>
           </div>
 
-          <form className="contact-form" onSubmit={handleSubmit}>
+          <form
+            ref={formRef}
+            className="contact-form"
+            onInput={handleFormInput}
+            onSubmit={handleSubmit}
+            aria-busy={formState.submitting}
+          >
+            <div className="contact-honeypot" aria-hidden="true">
+              <label htmlFor="contact-website">Leave this field empty</label>
+              <input id="contact-website" name="_gotcha" type="text" tabIndex={-1} autoComplete="off" />
+            </div>
+
             <div className="contact-field-row">
               <label className="contact-field">
                 <span className="contact-field-label">Your name</span>
                 <span className="contact-input-shell">
                   <UserIcon />
-                  <input name="name" type="text" autoComplete="name" placeholder="Mostafa Gourmane" required />
+                  <input
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    placeholder="Mostafa Gourmane"
+                    minLength={2}
+                    maxLength={80}
+                    aria-describedby="contact-form-status"
+                    required
+                  />
                 </span>
               </label>
 
@@ -187,7 +295,16 @@ export default function ContactSection() {
                 <span className="contact-field-label">Your email</span>
                 <span className="contact-input-shell">
                   <MailIcon />
-                  <input name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
+                  <input
+                    name="email"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    placeholder="you@example.com"
+                    maxLength={254}
+                    aria-describedby="contact-form-status"
+                    required
+                  />
                 </span>
               </label>
             </div>
@@ -196,16 +313,31 @@ export default function ContactSection() {
               <span className="contact-field-label">Your message</span>
               <span className="contact-input-shell">
                 <MessageIcon />
-                <textarea name="message" rows={6} placeholder="What are we building?" required />
+                <textarea
+                  name="message"
+                  rows={6}
+                  placeholder="What are we building?"
+                  minLength={10}
+                  maxLength={5000}
+                  aria-describedby="contact-form-status"
+                  required
+                />
               </span>
             </label>
 
-            <button className="contact-submit" type="submit" disabled={isOpening}>
-              <span>{isOpening ? "Opening email app…" : "Send message"}</span>
+            <button className="contact-submit" type="submit" disabled={formState.submitting}>
+              <span>{formState.submitting ? "Sending…" : "Send message"}</span>
               <ArrowRight />
             </button>
-            <p className="contact-form-note" aria-live="polite">
-              {isOpening ? "Your draft is ready to review and send." : "Your message opens in your email app for a final review."}
+            <p
+              id="contact-form-status"
+              className="contact-form-note"
+              data-status={formStatusType}
+              role={formStatusType === "error" ? "alert" : "status"}
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              {formStatus}
             </p>
           </form>
         </div>
@@ -231,6 +363,9 @@ export default function ContactSection() {
           <div className="footer-socials">
             <a href="https://github.com/Gourmane" target="_blank" rel="noreferrer" aria-label="Mostafa Gourmane on GitHub">
               <GithubIcon />
+            </a>
+            <a href={linkedinUrl} target="_blank" rel="noreferrer" aria-label="Mostafa Gourmane on LinkedIn">
+              <LinkedinIcon />
             </a>
             <a href={`mailto:${emailAddress}`} aria-label="Email Mostafa Gourmane">
               <MailIcon />

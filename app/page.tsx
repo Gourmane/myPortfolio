@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import ProjectsSection from "@/components/ProjectsSection";
 import SkillsSection from "@/components/SkillsSection";
 import ContactSection from "@/components/ContactSection";
+import ExperienceLayer from "@/components/ExperienceLayer";
 import portrait from "../pic1.png";
 
 function CodeIcon() {
@@ -34,9 +35,9 @@ function PinIcon() {
 export default function Home() {
   return (
     <main className="site-shell">
+      <ExperienceLayer />
+      <Header />
       <div id="home" className="hero-shell">
-        <Header />
-
         <section className="hero" aria-labelledby="hero-title">
           <div className="portrait-stage" aria-hidden="true">
             <div className="portrait-glow" />
@@ -46,7 +47,7 @@ export default function Home() {
                 alt=""
                 fill
                 priority
-                quality={92}
+                quality={75}
                 sizes="(max-width: 767px) 100vw, 68vw"
                 className="portrait"
               />

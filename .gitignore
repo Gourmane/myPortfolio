@@ -5,3 +5,5 @@ dev.err
 dev.log
 tsconfig.tsbuildinfo
 *.tsbuildinfo
+.env*
+!.env.example
