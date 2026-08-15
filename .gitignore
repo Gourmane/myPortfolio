@@ -3,6 +3,9 @@ node_modules/
 .pnpm-store/
 dev.err
 dev.log
+codex-dev.err
+codex-dev.log
+node_modules.pre-run-backup/
 tsconfig.tsbuildinfo
 *.tsbuildinfo
 .env*

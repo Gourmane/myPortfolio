@@ -5,13 +5,12 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 
 const emailAddress = "mh.gourmane@gmail.com";
 const linkedinUrl = "https://www.linkedin.com/in/mostafa-gourmane-a8a701395/";
-const formspreeFormId = process.env.NEXT_PUBLIC_FORMSPREE_FORM_ID;
+const formspreeFormId = process.env.NEXT_PUBLIC_FORMSPREE_FORM_ID ?? "xbgradyl";
 
 type ContactFormFields = {
   _gotcha: string;
   email: string;
   message: string;
-  name: string;
 };
 
 function ArrowRight() {
@@ -44,15 +43,6 @@ function PinIcon() {
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" strokeWidth="1.6" />
       <circle cx="12" cy="10" r="2.5" stroke="currentColor" strokeWidth="1.6" />
-    </svg>
-  );
-}
-
-function UserIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M5 20c.6-4 3-6 7-6s6.4 2 7 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   );
 }
@@ -97,9 +87,7 @@ export default function ContactSection() {
   const submissionLockRef = useRef(false);
   const [isVisible, setIsVisible] = useState(false);
   const [clientError, setClientError] = useState<string | null>(null);
-  const [formState, submitToFormspree, resetFormState] = useForm<ContactFormFields>(
-    formspreeFormId ?? "not-configured",
-  );
+  const [formState, submitToFormspree, resetFormState] = useForm<ContactFormFields>(formspreeFormId);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -150,12 +138,10 @@ export default function ContactSection() {
     if (submissionLockRef.current || formState.submitting) return;
 
     const form = event.currentTarget;
-    const nameField = form.elements.namedItem("name");
     const emailField = form.elements.namedItem("email");
     const messageField = form.elements.namedItem("message");
 
     if (
-      !(nameField instanceof HTMLInputElement) ||
       !(emailField instanceof HTMLInputElement) ||
       !(messageField instanceof HTMLTextAreaElement)
     ) {
@@ -163,21 +149,14 @@ export default function ContactSection() {
       return;
     }
 
-    nameField.value = nameField.value.trim();
     emailField.value = emailField.value.trim();
     messageField.value = messageField.value.trim();
-    nameField.setCustomValidity(nameField.value.length < 2 ? "Please enter your name." : "");
     messageField.setCustomValidity(
       messageField.value.length < 10 ? "Please enter a message with at least 10 characters." : "",
     );
 
     if (!form.checkValidity()) {
       form.reportValidity();
-      return;
-    }
-
-    if (!formspreeFormId) {
-      setClientError("The contact form is not configured yet. Please try again later.");
       return;
     }
 
@@ -273,41 +252,22 @@ export default function ContactSection() {
               <input id="contact-website" name="_gotcha" type="text" tabIndex={-1} autoComplete="off" />
             </div>
 
-            <div className="contact-field-row">
-              <label className="contact-field">
-                <span className="contact-field-label">Your name</span>
-                <span className="contact-input-shell">
-                  <UserIcon />
-                  <input
-                    name="name"
-                    type="text"
-                    autoComplete="name"
-                    placeholder="Mostafa Gourmane"
-                    minLength={2}
-                    maxLength={80}
-                    aria-describedby="contact-form-status"
-                    required
-                  />
-                </span>
-              </label>
-
-              <label className="contact-field">
-                <span className="contact-field-label">Your email</span>
-                <span className="contact-input-shell">
-                  <MailIcon />
-                  <input
-                    name="email"
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                    maxLength={254}
-                    aria-describedby="contact-form-status"
-                    required
-                  />
-                </span>
-              </label>
-            </div>
+            <label className="contact-field">
+              <span className="contact-field-label">Your email</span>
+              <span className="contact-input-shell">
+                <MailIcon />
+                <input
+                  name="email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  maxLength={254}
+                  aria-describedby="contact-form-status"
+                  required
+                />
+              </span>
+            </label>
 
             <label className="contact-field contact-message-field">
               <span className="contact-field-label">Your message</span>

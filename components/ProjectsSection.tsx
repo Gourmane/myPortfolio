@@ -1,13 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 type Project = {
   title: string;
   description: string;
   eyebrow: string;
   tags: Array<{ label: string; tone: string }>;
-  preview: ReactNode;
+  image: {
+    src: string;
+    alt: string;
+    className: string;
+  };
+  repositoryUrl: string;
 };
 
 function ArrowUpRight() {
@@ -26,124 +32,40 @@ function GithubIcon() {
   );
 }
 
-function DashboardPreview() {
-  return (
-    <div className="project-preview dashboard-preview" aria-hidden="true">
-      <div className="preview-bar">
-        <span className="preview-brand"><i />Fixora</span>
-        <span className="preview-search" />
-      </div>
-      <div className="dashboard-layout">
-        <div className="dashboard-nav">
-          <span className="is-selected" />
-          <span />
-          <span />
-          <span />
-        </div>
-        <div className="dashboard-main">
-          <div className="preview-caption"><span>Tickets overview</span><i>7 days</i></div>
-          <div className="chart-stage">
-            <span className="chart-grid" />
-            <svg viewBox="0 0 320 90" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#ff3344" stopOpacity=".35" />
-                  <stop offset="1" stopColor="#ff3344" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              <path d="M0 74 34 57 69 61 104 36 139 46 174 24 208 38 244 16 281 39 320 9V90H0Z" fill="url(#chartFill)" />
-              <path d="M0 74 34 57 69 61 104 36 139 46 174 24 208 38 244 16 281 39 320 9" fill="none" stroke="#ff3344" strokeWidth="3" />
-            </svg>
-          </div>
-          <div className="metric-row"><span><b>24</b>Open</span><span><b>89</b>Resolved</span><span><b>15</b>Closed</span></div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function TravelPreview() {
-  return (
-    <div className="project-preview travel-preview" aria-hidden="true">
-      <div className="preview-bar">
-        <span className="preview-brand"><i />MaghrebPass</span>
-        <span className="travel-nav">Places&nbsp;&nbsp; Stays&nbsp;&nbsp; Reviews</span>
-      </div>
-      <div className="travel-sky">
-        <span className="travel-sun" />
-        <span className="travel-tower"><i /><b /></span>
-        <span className="travel-horizon" />
-        <div className="travel-copy">
-          <strong>Discover Morocco,<br />one place at a time.</strong>
-          <span>Curated stays and local experiences.</span>
-        </div>
-        <div className="travel-search"><span>Where next?</span><b>Search</b></div>
-      </div>
-    </div>
-  );
-}
-
-function OcrPreview() {
-  return (
-    <div className="project-preview ocr-preview" aria-hidden="true">
-      <div className="preview-bar">
-        <span className="preview-brand"><i />Reservation OCR</span>
-        <span className="upload-mini">Upload file</span>
-      </div>
-      <div className="ocr-layout">
-        <div className="drop-zone">
-          <svg viewBox="0 0 32 40" fill="none"><path d="M5 1h14l8 8v30H5V1Z" stroke="currentColor" strokeWidth="2" /><path d="M19 1v8h8" stroke="currentColor" strokeWidth="2" /></svg>
-          <b>Drop your file here</b>
-          <span>PDF, JPG or PNG</span>
-        </div>
-        <div className="extract-panel">
-          <strong>Extracted information</strong>
-          <span><i>Client</i><b>John Doe</b></span>
-          <span><i>Reference</i><b>RES-124</b></span>
-          <span><i>Check-in</i><b>12 Jun</b></span>
-          <span><i>Hotel</i><b>Casablanca</b></span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 const projects: Project[] = [
   {
     title: "Fixora AI",
-    eyebrow: "AI support platform",
-    description: "A smarter support workspace that organizes tickets, surfaces trends, and helps teams resolve issues faster.",
+    eyebrow: "AI-assisted IT support",
+    description: "An internal support platform that centralizes clients and tickets, assigns technicians, tracks resolution workflows, and uses Groq to summarize and categorize requests.",
     tags: [
-      { label: "React", tone: "cyan" },
-      { label: "Laravel", tone: "red" },
+      { label: "React 19", tone: "cyan" },
+      { label: "Laravel 12", tone: "red" },
       { label: "MySQL", tone: "blue" },
-      { label: "Tailwind", tone: "sky" },
+      { label: "Groq API", tone: "green" },
     ],
-    preview: <DashboardPreview />,
+    image: {
+      src: "/projects/fixora-admin-dashboard.png",
+      alt: "Fixora AI admin dashboard showing the pending ticket queue, support metrics, and recent client requests",
+      className: "fixora-preview",
+    },
+    repositoryUrl: "https://github.com/Gourmane/FixoraAi",
   },
   {
     title: "MaghrebPass",
-    eyebrow: "Travel discovery",
-    description: "A travel and booking experience for discovering Moroccan places, stays, and trusted local reviews.",
+    eyebrow: "World Cup travel planner",
+    description: "A bilingual platform that brings Morocco 2030 match schedules, stays, restaurants, attractions, favorites, and trip planning into one experience.",
     tags: [
-      { label: "React", tone: "cyan" },
-      { label: "Laravel", tone: "red" },
+      { label: "React 19", tone: "cyan" },
+      { label: "Laravel 12", tone: "red" },
       { label: "MySQL", tone: "blue" },
-      { label: "Leaflet", tone: "green" },
+      { label: "Sanctum", tone: "green" },
     ],
-    preview: <TravelPreview />,
-  },
-  {
-    title: "Reservation OCR",
-    eyebrow: "Document automation",
-    description: "An OCR tool that extracts reservation details and turns messy uploads into clean, useful documents.",
-    tags: [
-      { label: "React", tone: "cyan" },
-      { label: "Node.js", tone: "green" },
-      { label: "Express", tone: "paper" },
-      { label: "DOCX", tone: "blue" },
-    ],
-    preview: <OcrPreview />,
+    image: {
+      src: "/projects/maghrebpass-home.png",
+      alt: "MaghrebPass homepage for planning World Cup matches, stays, restaurants, and attractions in Morocco",
+      className: "maghrebpass-preview",
+    },
+    repositoryUrl: "https://github.com/Gourmane/maghreb_pass_v2",
   },
 ];
 
@@ -156,6 +78,11 @@ export default function ProjectsSection() {
     if (!section) return;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setIsVisible(true);
+      return;
+    }
+
+    if (typeof window.IntersectionObserver === "undefined") {
       setIsVisible(true);
       return;
     }
@@ -181,35 +108,31 @@ export default function ProjectsSection() {
       className={`projects-section${isVisible ? " is-visible" : ""}`}
       aria-labelledby="projects-title"
     >
-      <div className="projects-grid-field" aria-hidden="true" />
-      <div className="projects-orbit projects-orbit-left" aria-hidden="true" />
-      <div className="projects-orbit projects-orbit-right" aria-hidden="true" />
-
       <div className="projects-content">
         <header className="projects-heading">
           <div className="projects-heading-copy">
-            <p className="projects-kicker projects-reveal projects-reveal-1">
-              <span className="projects-kicker-line" aria-hidden="true" />
-              <span>Selected projects</span>
-            </p>
-            <h2 id="projects-title" className="projects-title projects-reveal projects-reveal-2">
+            <h2 id="projects-title" className="projects-title projects-reveal projects-reveal-1">
               Built to <span>work.</span>
             </h2>
-            <p className="projects-intro projects-reveal projects-reveal-3">
-              Practical products where thoughtful interfaces meet dependable full-stack engineering.
+            <p className="projects-intro projects-reveal projects-reveal-2">
+              Two real products that bring thoughtful interfaces and dependable full-stack engineering together.
             </p>
           </div>
 
-          <a
-            className="github-cta projects-reveal projects-reveal-3"
-            href="https://github.com/Gourmane"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <GithubIcon />
-            <span>Explore GitHub</span>
-            <ArrowUpRight />
-          </a>
+          <div className="github-discovery projects-reveal projects-reveal-3">
+            <p>More code lives on GitHub</p>
+            <span>Coursework, experiments, and ongoing practice.</span>
+            <a
+              className="github-cta"
+              href="https://github.com/Gourmane"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <GithubIcon />
+              <span>Browse my GitHub</span>
+              <ArrowUpRight />
+            </a>
+          </div>
         </header>
 
         <div className="projects-grid">
@@ -219,7 +142,14 @@ export default function ProjectsSection() {
               className="project-card"
               style={{ "--project-index": index } as CSSProperties}
             >
-              <div className="project-card-preview">{project.preview}</div>
+              <div className={`project-card-preview ${project.image.className}`}>
+                <Image
+                  src={project.image.src}
+                  alt={project.image.alt}
+                  fill
+                  sizes="(max-width: 700px) calc(100vw - 36px), (max-width: 1180px) calc(50vw - 36px), 686px"
+                />
+              </div>
               <div className="project-card-body">
                 <p className="project-eyebrow">{project.eyebrow}</p>
                 <h3>{project.title}</h3>
@@ -232,10 +162,10 @@ export default function ProjectsSection() {
                 </ul>
               </div>
               <footer className="project-card-footer">
-                <span>Project {String(index + 1).padStart(2, "0")}</span>
-                <a href="https://github.com/Gourmane" target="_blank" rel="noreferrer" aria-label={`View ${project.title} on GitHub`}>
+                <span className="repository-status"><i aria-hidden="true" />Public repository</span>
+                <a href={project.repositoryUrl} target="_blank" rel="noreferrer" aria-label={`View ${project.title} on GitHub`}>
                   <GithubIcon />
-                  <span>View on GitHub</span>
+                  <span>View source</span>
                   <ArrowUpRight />
                 </a>
               </footer>
